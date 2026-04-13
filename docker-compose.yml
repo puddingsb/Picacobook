@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:18.3-bookworm
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: picabobook
+      POSTGRES_USER: picabobook
+      POSTGRES_PASSWORD: picabobook
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.6.1-alpine
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.2.4-management-alpine
+    ports:
+      - "5673:5672"     # AMQP
+      - "15673:15672"   # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: picabobook
+      RABBITMQ_DEFAULT_PASS: picabobook
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:

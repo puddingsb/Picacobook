@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:18.3-bookworm
+    environment:
+      POSTGRES_DB: picabobook
+      POSTGRES_USER: picabobook
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-picabobook}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend:
+    build: .
+    depends_on:
+      - postgres
+    environment:
+      DATABASE_URL: postgres://picabobook:${DB_PASSWORD:-picabobook}@postgres:5432/picabobook?sslmode=disable
+      PICA_MASTER_KEY: ${PICA_MASTER_KEY:?Set PICA_MASTER_KEY in .env}
+      PICA_DEFAULT_USER_EMAIL: ${PICA_DEFAULT_USER_EMAIL:-demo@picabobook.local}
+      PICA_SCRAPER_DIR: /opt/picabobook/scraper
+      PICA_SCRAPER_PYTHON: /usr/local/bin/python
+      PICA_BACKEND_URL: http://127.0.0.1:8080
+    volumes:
+      - web-static:/opt/picabobook/web
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - web-static:/opt/picabobook/web:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  web-static:
+  caddy-data:
+  caddy-config:

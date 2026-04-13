@@ -1,0 +1,38 @@
+# Environment secrets
+.env
+
+# Python (scraper)
+__pycache__/
+*.pyc
+*.egg-info/
+.eggs/
+.venv/
+dist/
+.pytest_cache/
+
+# Scraper output
+scraper/output/*.json
+scraper/output/*.html
+scraper/output/*.png
+
+# Go (backend)
+backend/bin/
+backend/tmp/
+
+# Flutter (app)
+app/.dart_tool/
+app/.packages
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/pubspec.lock
+
+# Docker
+docker-compose.override.yml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store

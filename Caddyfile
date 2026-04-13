@@ -1,0 +1,19 @@
+{$SITE_ADDRESS:localhost} {
+	# Flutter web SPA
+	handle {
+		root * /opt/picabobook/web
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Proxy API to backend
+	handle /api/* {
+		uri strip_prefix /api
+		reverse_proxy backend:8080
+	}
+
+	# Proxy sync-runs result endpoint (used by scraper directly)
+	handle /sync-runs/*/result {
+		reverse_proxy backend:8080
+	}
+}
